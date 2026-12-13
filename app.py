@@ -1,0 +1,377 @@
+import os
+import uuid
+import sqlite3
+
+from PIL import Image, UnidentifiedImageError
+from flask import (
+    Flask,
+    render_template,
+    redirect,
+    url_for,
+    session,
+    request,
+    flash
+)
+from authlib.integrations.flask_client import OAuth
+from dotenv import load_dotenv
+
+# -------------------------
+# НАСТРОЙКА FLASK
+# -------------------------
+
+load_dotenv()
+
+app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY не найден в .env")
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, "autozone.db")
+UPLOAD_FOLDER = os.path.join(app.static_folder, "uploads")
+
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
+
+
+# -------------------------
+# БАЗА ДАННЫХ
+# -------------------------
+
+def get_db():
+    connection = sqlite3.connect(DATABASE)
+    connection.row_factory = sqlite3.Row
+    return connection
+
+
+def init_db():
+    with get_db() as db:
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                email TEXT PRIMARY KEY,
+                nickname TEXT NOT NULL,
+                avatar_url TEXT
+            )
+        """)
+
+
+init_db()
+
+
+def get_user(email):
+    with get_db() as db:
+        return db.execute(
+            "SELECT * FROM users WHERE email = ?",
+            (email,)
+        ).fetchone()
+
+
+# -------------------------
+# GOOGLE OAUTH
+# -------------------------
+
+oauth = OAuth(app)
+
+google = oauth.register(
+    name="google",
+    client_id=os.getenv("GOOGLE_CLIENT_ID"),
+    client_secret=os.getenv("GOOGLE_CLIENT_SECRET"),
+    server_metadata_url=(
+        "https://accounts.google.com/.well-known/openid-configuration"
+    ),
+    client_kwargs={
+        "scope": "openid email profile"
+    }
+)
+
+
+# -------------------------
+# ДАННЫЕ О БОЛИДАХ
+# -------------------------
+
+CARS = {
+    "ferrari": {
+        "name": "Ferrari F2004",
+        "driver": "Михаэль Шумахер",
+        "year": "2004",
+        "team": "Scuderia Ferrari",
+        "engine": "Ferrari 053 V10",
+        "description": (
+            "Легендарный болид Ferrari, на котором Михаэль Шумахер "
+            "провёл один из самых успешных сезонов в истории Формулы-1."
+        ),
+        "achievements": (
+            "Победа в чемпионате пилотов и Кубке конструкторов 2004 года."
+        ),
+        "image": "ferrari.jpg"
+    },
+
+    "renault": {
+        "name": "Renault R25",
+        "driver": "Фернандо Алонсо",
+        "year": "2005",
+        "team": "Mild Seven Renault F1 Team",
+        "engine": "Renault RS25 V10",
+        "description": (
+            "Болид, который помог Фернандо Алонсо завоевать "
+            "первый чемпионский титул Формулы-1."
+        ),
+        "achievements": (
+            "Чемпионский титул пилота и Кубок конструкторов 2005 года."
+        ),
+        "image": "renault.jpg"
+    },
+
+    "mclaren": {
+        "name": "McLaren MP4/4",
+        "driver": "Айртон Сенна",
+        "year": "1988",
+        "team": "McLaren Honda",
+        "engine": "Honda RA168E V6 Turbo",
+        "description": (
+            "Один из самых знаменитых болидов Формулы-1. "
+            "В сезоне 1988 года команда McLaren доминировала в чемпионате."
+        ),
+        "achievements": (
+            "Чемпионский титул Айртона Сенны и Кубок конструкторов 1988 года."
+        ),
+        "image": "mclaren.jpg"
+    },
+
+    "redbull": {
+        "name": "Red Bull RB19",
+        "driver": "Макс Ферстаппен",
+        "year": "2023",
+        "team": "Oracle Red Bull Racing",
+        "engine": "Honda RBPT V6 Turbo Hybrid",
+        "description": (
+            "Доминирующий болид сезона 2023 года, "
+            "на котором Макс Ферстаппен установил множество рекордов."
+        ),
+        "achievements": (
+            "Победа в чемпионате пилотов и Кубке конструкторов 2023 года."
+        ),
+        "image": "redbull.jpg"
+    }
+}
+
+
+# -------------------------
+# ГЛАВНАЯ СТРАНИЦА
+# -------------------------
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+
+# -------------------------
+# СТРАНИЦЫ БОЛИДОВ
+# -------------------------
+
+@app.route("/car/<car_id>")
+def car_details(car_id):
+    car = CARS.get(car_id)
+
+    if car is None:
+        return "Болид не найден", 404
+
+    return render_template("car.html", car=car)
+
+
+# -------------------------
+# ВХОД ЧЕРЕЗ GOOGLE
+# -------------------------
+
+@app.route("/login")
+def login():
+    if not os.getenv("GOOGLE_CLIENT_ID"):
+        return "GOOGLE_CLIENT_ID не найден", 500
+
+    if not os.getenv("GOOGLE_CLIENT_SECRET"):
+        return "GOOGLE_CLIENT_SECRET не найден", 500
+
+    redirect_uri = url_for(
+        "google_callback",
+        _external=True
+    )
+
+    return google.authorize_redirect(redirect_uri)
+
+
+@app.route("/authorize")
+def google_callback():
+    token = google.authorize_access_token()
+
+    user_info = token.get("userinfo")
+
+    if not user_info:
+        user_info = google.userinfo()
+
+    email = user_info.get("email")
+
+    if not email:
+        return "Google не вернул электронную почту", 400
+
+    google_name = user_info.get("name") or "Гонщик"
+    google_picture = user_info.get("picture") or ""
+
+    with get_db() as db:
+        db.execute("""
+            INSERT OR IGNORE INTO users (email, nickname, avatar_url)
+            VALUES (?, ?, ?)
+        """, (email, google_name, google_picture))
+
+    user = get_user(email)
+
+    session["user"] = {
+        "email": email,
+        "name": user["nickname"],
+        "picture": user["avatar_url"]
+    }
+
+    return redirect(url_for("profile"))
+
+
+# -------------------------
+# ПРОФИЛЬ
+# -------------------------
+
+@app.route("/profile")
+def profile():
+    if "user" not in session:
+        return redirect(url_for("index"))
+
+    user = get_user(session["user"]["email"])
+
+    if not user:
+        return redirect(url_for("logout"))
+
+    return render_template(
+        "profile.html",
+        user=user
+    )
+
+
+# -------------------------
+# ИЗМЕНЕНИЕ НИКНЕЙМА
+# -------------------------
+
+@app.route("/profile/update", methods=["POST"])
+def update_profile():
+    if "user" not in session:
+        return redirect(url_for("index"))
+
+    email = session["user"]["email"]
+    nickname = request.form.get("nickname", "").strip()
+
+    if not nickname or len(nickname) > 30:
+        flash("Никнейм должен содержать от 1 до 30 символов.")
+        return redirect(url_for("profile"))
+
+    with get_db() as db:
+        db.execute("""
+            UPDATE users
+            SET nickname = ?
+            WHERE email = ?
+        """, (nickname, email))
+
+    session["user"]["name"] = nickname
+
+    flash("Никнейм успешно изменён!")
+
+    return redirect(url_for("profile"))
+
+
+# -------------------------
+# ЗАГРУЗКА АВАТАРКИ
+# -------------------------
+
+@app.route("/profile/upload-avatar", methods=["POST"])
+def upload_avatar():
+    if "user" not in session:
+        return redirect(url_for("index"))
+
+    file = request.files.get("avatar")
+
+    if not file or not file.filename:
+        flash("Сначала выбери фотографию.")
+        return redirect(url_for("profile"))
+
+    try:
+        image = Image.open(file.stream)
+        image_format = image.format
+
+        if image_format not in ALLOWED_FORMATS:
+            flash("Поддерживаются JPG, PNG, WEBP и GIF.")
+            return redirect(url_for("profile"))
+
+        image.verify()
+
+        extension = {
+            "JPEG": ".jpg",
+            "PNG": ".png",
+            "WEBP": ".webp",
+            "GIF": ".gif"
+        }[image_format]
+
+        filename = str(uuid.uuid4()) + extension
+        filepath = os.path.join(UPLOAD_FOLDER, filename)
+
+        file.stream.seek(0)
+        image = Image.open(file.stream)
+        image.save(filepath)
+
+        avatar_url = url_for(
+            "static",
+            filename="uploads/" + filename
+        )
+
+        email = session["user"]["email"]
+
+        with get_db() as db:
+            db.execute("""
+                UPDATE users
+                SET avatar_url = ?
+                WHERE email = ?
+            """, (avatar_url, email))
+
+        session["user"]["picture"] = avatar_url
+
+        flash("Аватарка успешно изменена!")
+
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError
+    ):
+        flash("Не удалось загрузить изображение.")
+
+    return redirect(url_for("profile"))
+
+
+# -------------------------
+# ВЫХОД ИЗ АККАУНТА
+# -------------------------
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect(url_for("index"))
+
+
+# -------------------------
+# ЗАПУСК САЙТА
+# -------------------------
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )

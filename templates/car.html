@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ car.name }} | AUTOZONE</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #101010;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            background: #181818;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #ffcc00;
+        }
+
+        .logo {
+            color: #ffcc00;
+            font-size: 28px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .back {
+            color: white;
+            text-decoration: none;
+        }
+
+        .back:hover {
+            color: #ffcc00;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #ffcc00;
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .driver {
+            color: #aaa;
+            font-size: 19px;
+            margin-bottom: 30px;
+        }
+
+        .car-image {
+            width: 100%;
+            max-height: 500px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: #1b1b1b;
+            padding: 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: #ffcc00;
+            margin-bottom: 18px;
+        }
+
+        .section p {
+            color: #ddd;
+            line-height: 1.7;
+        }
+
+        .specs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .spec {
+            background: #252525;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .spec span {
+            display: block;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .spec strong {
+            font-size: 18px;
+        }
+
+        .button {
+            display: inline-block;
+            background: #ffcc00;
+            color: #111;
+            padding: 14px 28px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .button:hover {
+            background: white;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+            border-top: 1px solid #333;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 30px;
+            }
+
+            .specs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="{{ url_for('index') }}" class="logo">AUTOZONE</a>
+    <a href="{{ url_for('index') }}" class="back">← Назад в каталог</a>
+</header>
+
+<main class="container">
+
+    <h1>{{ car.name }}</h1>
+
+    <p class="driver">
+        Пилот: {{ car.driver }} | Год: {{ car.year }}
+    </p>
+
+    <img
+        src="{{ url_for('static', filename='cars/' + car.image) }}"
+        alt="{{ car.name }}"
+        class="car-image"
+    >
+
+    <section class="section">
+        <h2>О болиде</h2>
+        <p>{{ car.description }}</p>
+    </section>
+
+    <section class="section">
+        <h2>Характеристики</h2>
+
+        <div class="specs">
+
+            <div class="spec">
+                <span>Команда</span>
+                <strong>{{ car.team }}</strong>
+            </div>
+
+            <div class="spec">
+                <span>Пилот</span>
+                <strong>{{ car.driver }}</strong>
+            </div>
+
+            <div class="spec">
+                <span>Год выпуска</span>
+                <strong>{{ car.year }}</strong>
+            </div>
+
+            <div class="spec">
+                <span>Двигатель</span>
+                <strong>{{ car.engine }}</strong>
+            </div>
+
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Достижения</h2>
+        <p>{{ car.achievements }}</p>
+    </section>
+
+    <a href="{{ url_for('index') }}" class="button">
+        Вернуться к болидaм
+    </a>
+
+</main>
+
+<footer>
+    © 2026 AUTOZONE — Мир Формулы-1
+</footer>
+
+</body>
+</html>
+```
