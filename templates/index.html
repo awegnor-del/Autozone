@@ -4,9 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="google-site-verification" content="iogXmMqCIzZSmGwJGFGgGG4YykLZRxrhCMbirJPapqE" />
+    <!-- Google Search Console -->
+    <meta name="google-site-verification" content="iogXmMqCIzZSmGwJGFGgGG4YykLZRxrhCMbirJPapqE">
 
-    <title>AUTOZONE | Выбор болида</title>
+    <!-- SEO -->
+    <title>AUTOZONE Formula 1 — Мир легендарных болидов</title>
+
+    <meta name="description" content="AUTOZONE Formula 1 — изучай легендарные болиды Формулы-1, историю великих команд, достижения и знаменитых пилотов.">
+
+    <meta name="keywords" content="AUTOZONE, Formula 1, Формула 1, болиды, Ferrari, McLaren, Red Bull, Renault, Шумахер, Сенна">
+
+    <meta name="author" content="AUTOZONE">
+
+    <meta name="robots" content="index, follow">
+
+    <!-- Social Media -->
+    <meta property="og:title" content="AUTOZONE Formula 1">
+    <meta property="og:description" content="Мир легендарных болидов, великих пилотов и истории Формулы-1.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://autozone-ten.vercel.app/">
+    <meta property="og:site_name" content="AUTOZONE Formula 1">
+
+    <meta name="theme-color" content="#0c1015">
+
+    <link rel="canonical" href="https://autozone-ten.vercel.app/">
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='style.css') }}">
@@ -162,11 +183,12 @@
 
 <main>
 
+    <!-- Главный экран -->
     <section class="catalog-hero">
         <div class="container">
 
             <p class="eyebrow">
-                FORMULA 1 / LEGENDARY MACHINES
+                AUTOZONE FORMULA 1 / LEGENDARY MACHINES
             </p>
 
             <h1>
@@ -174,7 +196,7 @@
             </h1>
 
             <p class="catalog-description">
-                Добро пожаловать в AUTOZONE —
+                Добро пожаловать в AUTOZONE Formula 1 —
                 мир легендарных гоночных машин,
                 великих пилотов и невероятной скорости.
                 Найди болид, который вошёл в историю Формулы-1.
@@ -183,6 +205,7 @@
         </div>
     </section>
 
+    <!-- Каталог -->
     <section class="catalog-section" id="catalog">
         <div class="container">
 
@@ -199,13 +222,15 @@
 
             <div class="car-grid">
 
+                <!-- Ferrari -->
                 <article class="car-card"
                     data-search="ferrari f2004 михаэль шумахер michael schumacher 2004">
 
                     <img
                         src="{{ url_for('static', filename='Cars/ferrari.jpg') }}"
-                        alt="Ferrari F2004"
+                        alt="Ferrari F2004 — болид Михаэля Шумахера"
                         class="car-image"
+                        loading="lazy"
                     >
 
                     <div class="car-info">
@@ -221,13 +246,15 @@
                     </div>
                 </article>
 
+                <!-- Renault -->
                 <article class="car-card"
                     data-search="renault r25 алонсо фернандо алонсо fernando alonso 2005">
 
                     <img
                         src="{{ url_for('static', filename='Cars/renault.jpg') }}"
-                        alt="Renault R25"
+                        alt="Renault R25 — болид Фернандо Алонсо"
                         class="car-image"
+                        loading="lazy"
                     >
 
                     <div class="car-info">
@@ -243,13 +270,15 @@
                     </div>
                 </article>
 
+                <!-- McLaren -->
                 <article class="car-card"
                     data-search="mclaren mp4 4 айртон сенна ayrton senna 1988">
 
                     <img
                         src="{{ url_for('static', filename='Cars/mclaren.jpg') }}"
-                        alt="McLaren MP4/4"
+                        alt="McLaren MP4/4 — болид Айртона Сенны"
                         class="car-image"
+                        loading="lazy"
                     >
 
                     <div class="car-info">
@@ -265,13 +294,15 @@
                     </div>
                 </article>
 
+                <!-- Red Bull -->
                 <article class="car-card"
                     data-search="red bull rb19 ред булл макс ферстаппен max verstappen 2023">
 
                     <img
                         src="{{ url_for('static', filename='Cars/redbull.jpg') }}"
-                        alt="Red Bull RB19"
+                        alt="Red Bull RB19 — болид Макса Ферстаппена"
                         class="car-image"
+                        loading="lazy"
                     >
 
                     <div class="car-info">
@@ -296,6 +327,7 @@
         </div>
     </section>
 
+    <!-- О проекте -->
     <section class="section" id="about">
         <div class="container">
 
@@ -303,15 +335,16 @@
             <h2>МИР ЛЕГЕНДАРНЫХ БОЛИДОВ</h2>
 
             <p>
-                AUTOZONE — проект для поклонников Формулы-1.
-                Здесь собраны легендарные гоночные машины,
-                их характеристики, история и достижения
+                AUTOZONE Formula 1 — проект для поклонников
+                Формулы-1. Здесь собраны легендарные гоночные
+                машины, их характеристики, история и достижения
                 великих пилотов.
             </p>
 
         </div>
     </section>
 
+    <!-- Авторизация -->
     <section class="section login-section">
         <div class="container">
 
@@ -341,6 +374,7 @@
 
 </main>
 
+<!-- Подвал -->
 <footer class="footer">
     <div class="container">
         <p>
@@ -350,6 +384,7 @@
     </div>
 </footer>
 
+<!-- Поиск болидов -->
 <script>
     const searchInput = document.getElementById("carSearch");
     const carCards = document.querySelectorAll(".car-card");
@@ -369,7 +404,9 @@
 
             card.style.display = isMatch ? "" : "none";
 
-            if (isMatch) visibleCount++;
+            if (isMatch) {
+                visibleCount++;
+            }
         });
 
         noResults.style.display =
