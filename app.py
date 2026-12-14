@@ -10,31 +10,54 @@ from flask import (
     url_for,
     session,
     request,
-    flash
+    flash,
+    send_from_directory
 )
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
 
+
 # -------------------------
-# НАСТРОЙКА FLASK
+# НАСТРОЙКИ
 # -------------------------
 
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv("SECRET_KEY")
 
-if not app.secret_key:
-    raise RuntimeError("SECRET_KEY не найден в .env")
+SECRET_KEY = os.environ.get("SECRET_KEY")
+
+print("DEBUG SECRET_KEY:", bool(SECRET_KEY))
+print("DEBUG SECRET_KEY LENGTH:", len(SECRET_KEY) if SECRET_KEY else 0)
+
+if not SECRET_KEY:
+    raise RuntimeError("Vercel не передал SECRET_KEY")
+
+app.secret_key = SECRET_KEY
+
+IS_VERCEL = os.environ.get("VERCEL") == "1"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(BASE_DIR, "autozone.db")
-UPLOAD_FOLDER = os.path.join(app.static_folder, "uploads")
+
+# На Vercel используем временную папку.
+# Локально используем папку проекта.
+if IS_VERCEL:
+    DATABASE = "/tmp/autozone.db"
+    UPLOAD_FOLDER = "/tmp/autozone_uploads"
+else:
+    DATABASE = os.path.join(BASE_DIR, "autozone.db")
+    UPLOAD_FOLDER = os.path.join(
+        app.static_folder,
+        "uploads"
+    )
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = IS_VERCEL
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
 
@@ -191,10 +214,10 @@ def car_details(car_id):
 @app.route("/login")
 def login():
     if not os.getenv("GOOGLE_CLIENT_ID"):
-        return "GOOGLE_CLIENT_ID не найден", 500
+        return "Не настроен GOOGLE_CLIENT_ID", 500
 
     if not os.getenv("GOOGLE_CLIENT_SECRET"):
-        return "GOOGLE_CLIENT_SECRET не найден", 500
+        return "Не настроен GOOGLE_CLIENT_SECRET", 500
 
     redirect_uri = url_for(
         "google_callback",
@@ -213,6 +236,9 @@ def google_callback():
     if not user_info:
         user_info = google.userinfo()
 
+    if not user_info:
+        return "Не удалось получить данные Google", 400
+
     email = user_info.get("email")
 
     if not email:
@@ -223,7 +249,11 @@ def google_callback():
 
     with get_db() as db:
         db.execute("""
-            INSERT OR IGNORE INTO users (email, nickname, avatar_url)
+            INSERT OR IGNORE INTO users (
+                email,
+                nickname,
+                avatar_url
+            )
             VALUES (?, ?, ?)
         """, (email, google_name, google_picture))
 
@@ -250,7 +280,8 @@ def profile():
     user = get_user(session["user"]["email"])
 
     if not user:
-        return redirect(url_for("logout"))
+        session.pop("user", None)
+        return redirect(url_for("index"))
 
     return render_template(
         "profile.html",
@@ -324,13 +355,21 @@ def upload_avatar():
         filepath = os.path.join(UPLOAD_FOLDER, filename)
 
         file.stream.seek(0)
+
         image = Image.open(file.stream)
         image.save(filepath)
+        image.close()
 
-        avatar_url = url_for(
-            "static",
-            filename="uploads/" + filename
-        )
+        if IS_VERCEL:
+            avatar_url = url_for(
+                "uploaded_avatar",
+                filename=filename
+            )
+        else:
+            avatar_url = url_for(
+                "static",
+                filename="uploads/" + filename
+            )
 
         email = session["user"]["email"]
 
@@ -356,6 +395,18 @@ def upload_avatar():
 
 
 # -------------------------
+# ВЫДАЧА ЗАГРУЖЕННЫХ АВАТАРОК
+# -------------------------
+
+@app.route("/uploads/<filename>")
+def uploaded_avatar(filename):
+    return send_from_directory(
+        UPLOAD_FOLDER,
+        filename
+    )
+
+
+# -------------------------
 # ВЫХОД ИЗ АККАУНТА
 # -------------------------
 
@@ -366,12 +417,22 @@ def logout():
 
 
 # -------------------------
-# ЗАПУСК САЙТА
+# ОБРАБОТКА СЛИШКОМ БОЛЬШИХ ФАЙЛОВ
+# -------------------------
+
+@app.errorhandler(413)
+def file_too_large(error):
+    flash("Файл слишком большой. Максимальный размер — 5 МБ.")
+    return redirect(url_for("profile"))
+
+
+# -------------------------
+# ЗАПУСК ЛОКАЛЬНО
 # -------------------------
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
     )
