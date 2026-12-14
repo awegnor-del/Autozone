@@ -6,10 +6,8 @@
 
     <title>Личный кабинет | AUTOZONE</title>
 
-    <link
-        rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}"
-    >
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 
     <style>
         .profile-page {
@@ -65,10 +63,6 @@
             box-sizing: border-box;
         }
 
-        .profile-form input[type="file"] {
-            cursor: pointer;
-        }
-
         .profile-divider {
             border: 0;
             border-top: 1px solid #303943;
@@ -110,7 +104,6 @@
 
 <body>
 
-<!-- ШАПКА -->
 <header class="header">
     <div class="container">
         <nav class="nav">
@@ -120,10 +113,7 @@
             </a>
 
             <div class="navigation">
-                <a href="{{ url_for('index') }}">
-                    Главная
-                </a>
-
+                <a href="{{ url_for('index') }}">Главная</a>
                 <a href="{{ url_for('logout') }}" class="login-btn">
                     Выйти
                 </a>
@@ -133,19 +123,15 @@
     </div>
 </header>
 
-
-<!-- ЛИЧНЫЙ КАБИНЕТ -->
 <main class="container">
 
     <section class="profile-page">
 
         <p class="eyebrow">AUTOZONE MEMBER AREA</p>
-
         <h1>ЛИЧНЫЙ КАБИНЕТ</h1>
 
         <div class="profile-card">
 
-            <!-- АВАТАРКА -->
             {% if user["avatar_url"] %}
 
                 <img
@@ -163,8 +149,6 @@
 
             {% endif %}
 
-
-            <!-- ИНФОРМАЦИЯ -->
             <h2>{{ user["nickname"] }}</h2>
 
             <p class="profile-email">
@@ -175,25 +159,16 @@
                 GOOGLE ACCOUNT CONNECTED
             </p>
 
-
-            <!-- СООБЩЕНИЯ -->
             {% with messages = get_flashed_messages() %}
-
                 {% for message in messages %}
-
                     <div class="profile-message">
                         {{ message }}
                     </div>
-
                 {% endfor %}
-
             {% endwith %}
-
 
             <hr class="profile-divider">
 
-
-            <!-- ИЗМЕНЕНИЕ НИКА -->
             <h2>ИЗМЕНИТЬ НИКНЕЙМ</h2>
 
             <form
@@ -222,11 +197,8 @@
 
             </form>
 
-
             <hr class="profile-divider">
 
-
-            <!-- ЗАГРУЗКА АВАТАРКИ -->
             <h2>ИЗМЕНИТЬ АВАТАРКУ</h2>
 
             <form
@@ -254,21 +226,13 @@
 
             </form>
 
-
-            <!-- КНОПКИ -->
             <div class="profile-actions">
 
-                <a
-                    href="{{ url_for('index') }}"
-                    class="main-btn"
-                >
+                <a href="{{ url_for('index') }}" class="main-btn">
                     НА ГЛАВНУЮ
                 </a>
 
-                <a
-                    href="{{ url_for('logout') }}"
-                    class="main-btn"
-                >
+                <a href="{{ url_for('logout') }}" class="main-btn">
                     ВЫЙТИ ИЗ АККАУНТА
                 </a>
 
@@ -280,16 +244,12 @@
 
 </main>
 
-
-<!-- ПОДВАЛ -->
 <footer class="footer">
     <div class="container">
-
         <p>
             AUTOZONE © 2026 |
             FERNANDO ALONSO R25
         </p>
-
     </div>
 </footer>
 
