@@ -11,7 +11,8 @@ from flask import (
     session,
     request,
     flash,
-    send_from_directory
+    send_from_directory,
+    Response
 )
 from authlib.integrations.flask_client import OAuth
 from dotenv import load_dotenv
@@ -24,6 +25,18 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
+
+# -------------------------
+# GOOGLE SEARCH CONSOLE
+# -------------------------
+
+@app.route("/google73d5191da97ad741.html")
+def google_verification():
+    return Response(
+        "google-site-verification: google73d5191da97ad741.html",
+        mimetype="text/html"
+    )
+
 
 SECRET_KEY = os.environ.get("SECRET_KEY")
 
