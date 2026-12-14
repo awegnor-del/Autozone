@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>AUTOZONE | Выбор болида</title>
 
     <link rel="stylesheet"
@@ -47,11 +46,11 @@
             border: 1px solid #3b4652;
             border-radius: 8px;
             font-size: 16px;
-            outline: none;
         }
 
         .catalog-search:focus {
             border-color: #f5c400;
+            outline: none;
         }
 
         .car-grid {
@@ -79,11 +78,6 @@
             object-fit: cover;
             display: block;
             background: #0c1015;
-            transition: transform 0.4s ease;
-        }
-
-        .car-card:hover img {
-            transform: scale(1.03);
         }
 
         .car-info {
@@ -120,11 +114,6 @@
             padding: 30px;
         }
 
-        .catalog-footer {
-            padding: 40px 0;
-            text-align: center;
-        }
-
         @media (max-width: 700px) {
             .car-grid {
                 grid-template-columns: 1fr;
@@ -143,8 +132,6 @@
 
 <body>
 
-<!-- ШАПКА -->
-
 <header class="header">
     <div class="container nav">
 
@@ -158,29 +145,21 @@
         </nav>
 
         {% if session.get('user') %}
-
             <a href="{{ url_for('profile') }}" class="login-btn">
                 Личный кабинет
             </a>
-
         {% else %}
-
             <a href="{{ url_for('login') }}" class="login-btn">
                 Войти
             </a>
-
         {% endif %}
 
     </div>
 </header>
 
-
 <main>
 
-    <!-- ПРИВЕТСТВИЕ -->
-
     <section class="catalog-hero">
-
         <div class="container">
 
             <p class="eyebrow">
@@ -188,8 +167,7 @@
             </p>
 
             <h1>
-                ВЫБЕРИ СВОЙ
-                <span>БОЛИД</span>
+                ВЫБЕРИ СВОЙ <span>БОЛИД</span>
             </h1>
 
             <p class="catalog-description">
@@ -200,20 +178,12 @@
             </p>
 
         </div>
-
     </section>
 
-
-    <!-- КАТАЛОГ -->
-
     <section class="catalog-section" id="catalog">
-
         <div class="container">
 
-            <p class="eyebrow">
-                01 / CAR COLLECTION
-            </p>
-
+            <p class="eyebrow">01 / CAR COLLECTION</p>
             <h2>КАТАЛОГ БОЛИДОВ</h2>
 
             <input
@@ -221,27 +191,23 @@
                 id="carSearch"
                 class="catalog-search"
                 placeholder="Поиск: Ferrari, Шумахер, 2004..."
-                aria-label="Поиск болидов">
+                aria-label="Поиск болидов"
+            >
 
-            <div class="car-grid" id="carGrid">
-
-
-                <!-- FERRARI F2004 -->
+            <div class="car-grid">
 
                 <article class="car-card"
                     data-search="ferrari f2004 михаэль шумахер michael schumacher 2004">
 
                     <img
-                        src="{{ url_for('static', filename='cars/ferrari.jpg') }}"
+                        src="{{ url_for('static', filename='Cars/ferrari.jpg') }}"
                         alt="Ferrari F2004"
-                        class="car-image">
+                        class="car-image"
+                    >
 
                     <div class="car-info">
-
                         <p class="car-number">01 / SCUDERIA FERRARI</p>
-
                         <h2>Ferrari F2004</h2>
-
                         <p>Пилот: Михаэль Шумахер</p>
                         <p>Сезон: 2004</p>
 
@@ -249,28 +215,21 @@
                            class="main-btn">
                             ИЗУЧИТЬ БОЛИД
                         </a>
-
                     </div>
-
                 </article>
-
-
-                <!-- RENAULT R25 -->
 
                 <article class="car-card"
                     data-search="renault r25 алонсо фернандо алонсо fernando alonso 2005">
 
                     <img
-                        src="{{ url_for('static', filename='cars/renault.jpg') }}"
+                        src="{{ url_for('static', filename='Cars/renault.jpg') }}"
                         alt="Renault R25"
-                        class="car-image">
+                        class="car-image"
+                    >
 
                     <div class="car-info">
-
                         <p class="car-number">02 / RENAULT F1 TEAM</p>
-
                         <h2>Renault R25</h2>
-
                         <p>Пилот: Фернандо Алонсо</p>
                         <p>Сезон: 2005</p>
 
@@ -278,28 +237,21 @@
                            class="main-btn">
                             ИЗУЧИТЬ БОЛИД
                         </a>
-
                     </div>
-
                 </article>
 
-
-                <!-- MCLAREN MP4/4 -->
-
                 <article class="car-card"
-                    data-search="mclaren mp4 4 mp4/4 айртон сенна ayrton senna 1988">
+                    data-search="mclaren mp4 4 айртон сенна ayrton senna 1988">
 
                     <img
-                        src="{{ url_for('static', filename='cars/mclaren.jpg') }}"
+                        src="{{ url_for('static', filename='Cars/mclaren.jpg') }}"
                         alt="McLaren MP4/4"
-                        class="car-image">
+                        class="car-image"
+                    >
 
                     <div class="car-info">
-
                         <p class="car-number">03 / MCLAREN</p>
-
                         <h2>McLaren MP4/4</h2>
-
                         <p>Пилот: Айртон Сенна</p>
                         <p>Сезон: 1988</p>
 
@@ -307,28 +259,21 @@
                            class="main-btn">
                             ИЗУЧИТЬ БОЛИД
                         </a>
-
                     </div>
-
                 </article>
-
-
-                <!-- RED BULL RB19 -->
 
                 <article class="car-card"
                     data-search="red bull rb19 ред булл макс ферстаппен max verstappen 2023">
 
                     <img
-                        src="{{ url_for('static', filename='cars/redbull.jpg') }}"
+                        src="{{ url_for('static', filename='Cars/redbull.jpg') }}"
                         alt="Red Bull RB19"
-                        class="car-image">
+                        class="car-image"
+                    >
 
                     <div class="car-info">
-
                         <p class="car-number">04 / RED BULL RACING</p>
-
                         <h2>Red Bull RB19</h2>
-
                         <p>Пилот: Макс Ферстаппен</p>
                         <p>Сезон: 2023</p>
 
@@ -336,11 +281,8 @@
                            class="main-btn">
                             ИЗУЧИТЬ БОЛИД
                         </a>
-
                     </div>
-
                 </article>
-
 
             </div>
 
@@ -349,20 +291,12 @@
             </p>
 
         </div>
-
     </section>
 
-
-    <!-- О ПРОЕКТЕ -->
-
     <section class="section" id="about">
-
         <div class="container">
 
-            <p class="eyebrow">
-                02 / ABOUT AUTOZONE
-            </p>
-
+            <p class="eyebrow">02 / ABOUT AUTOZONE</p>
             <h2>МИР ЛЕГЕНДАРНЫХ БОЛИДОВ</h2>
 
             <p>
@@ -373,25 +307,17 @@
             </p>
 
         </div>
-
     </section>
 
-
-    <!-- АККАУНТ -->
-
     <section class="section login-section">
-
         <div class="container">
 
             <p class="eyebrow">JOIN AUTOZONE</p>
-
             <h2>СТАНЬ ЧАСТЬЮ AUTOZONE</h2>
 
             {% if session.get('user') %}
 
-                <p>
-                    Привет, {{ session['user']['name'] }}!
-                </p>
+                <p>Привет, {{ session['user']['name'] }}!</p>
 
                 <a href="{{ url_for('profile') }}" class="main-btn">
                     МОЙ ПРОФИЛЬ
@@ -399,9 +325,7 @@
 
             {% else %}
 
-                <p>
-                    Создай аккаунт или войди через Google.
-                </p>
+                <p>Создай аккаунт или войди через Google.</p>
 
                 <a href="{{ url_for('login') }}" class="main-btn">
                     ВОЙТИ ЧЕРЕЗ GOOGLE
@@ -410,69 +334,44 @@
             {% endif %}
 
         </div>
-
     </section>
 
 </main>
 
-
-<!-- ПОДВАЛ -->
-
 <footer class="footer">
-
     <div class="container">
-
         <p>
             AUTOZONE © 2026
             <span>LEGENDARY FORMULA 1 CARS</span>
         </p>
-
     </div>
-
 </footer>
 
-
-<!-- ПОИСК -->
-
 <script>
-
     const searchInput = document.getElementById("carSearch");
-
     const carCards = document.querySelectorAll(".car-card");
-
     const noResults = document.getElementById("noResults");
 
-
     searchInput.addEventListener("input", function () {
-
-        const query = this.value
-            .toLowerCase()
-            .trim()
+        const query = this.value.toLowerCase().trim()
             .replace(/[^\p{L}\p{N}]+/gu, " ");
 
         let visibleCount = 0;
 
         carCards.forEach(function (card) {
-
-            const searchData = card.dataset.search
-                .toLowerCase()
+            const searchData = card.dataset.search.toLowerCase()
                 .replace(/[^\p{L}\p{N}]+/gu, " ");
 
             const isMatch = searchData.includes(query);
 
             card.style.display = isMatch ? "" : "none";
 
-            if (isMatch) {
-                visibleCount++;
-            }
-
+            if (isMatch) visibleCount++;
         });
 
         noResults.style.display =
             visibleCount === 0 ? "block" : "none";
-
     });
-
 </script>
 
 </body>
