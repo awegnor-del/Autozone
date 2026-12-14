@@ -26,22 +26,7 @@ load_dotenv()
 
 app = Flask(__name__)
 
-# -------------------------
-# GOOGLE SEARCH CONSOLE
-# -------------------------
-
-@app.route("/google73d5191da97ad741.html")
-def google_verification():
-    return Response(
-        "google-site-verification: google73d5191da97ad741.html",
-        mimetype="text/html"
-    )
-
-
 SECRET_KEY = os.environ.get("SECRET_KEY")
-
-print("DEBUG SECRET_KEY:", bool(SECRET_KEY))
-print("DEBUG SECRET_KEY LENGTH:", len(SECRET_KEY) if SECRET_KEY else 0)
 
 if not SECRET_KEY:
     raise RuntimeError("Vercel не передал SECRET_KEY")
@@ -52,8 +37,6 @@ IS_VERCEL = os.environ.get("VERCEL") == "1"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-# На Vercel используем временную папку.
-# Локально используем папку проекта.
 if IS_VERCEL:
     DATABASE = "/tmp/autozone.db"
     UPLOAD_FOLDER = "/tmp/autozone_uploads"
@@ -73,6 +56,74 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["SESSION_COOKIE_SECURE"] = IS_VERCEL
 
 ALLOWED_FORMATS = {"JPEG", "PNG", "WEBP", "GIF"}
+
+SITE_URL = "https://autozone-ten.vercel.app"
+
+
+# -------------------------
+# GOOGLE SEARCH CONSOLE
+# -------------------------
+
+@app.route("/google73d5191da97ad741.html")
+def google_verification():
+    return Response(
+        "google-site-verification: google73d5191da97ad741.html",
+        mimetype="text/html"
+    )
+
+
+# -------------------------
+# SITEMAP XML
+# -------------------------
+
+@app.route("/sitemap.xml")
+def sitemap():
+
+    pages = [
+        SITE_URL + "/",
+        SITE_URL + "/car/ferrari",
+        SITE_URL + "/car/renault",
+        SITE_URL + "/car/mclaren",
+        SITE_URL + "/car/redbull"
+    ]
+
+    xml = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+    ]
+
+    for page in pages:
+        xml.append(f"""
+    <url>
+        <loc>{page}</loc>
+    </url>
+""")
+
+    xml.append("</urlset>")
+
+    return Response(
+        "\n".join(xml),
+        mimetype="application/xml"
+    )
+
+
+# -------------------------
+# ROBOTS TXT
+# -------------------------
+
+@app.route("/robots.txt")
+def robots():
+
+    content = f"""User-agent: *
+Allow: /
+
+Sitemap: {SITE_URL}/sitemap.xml
+"""
+
+    return Response(
+        content,
+        mimetype="text/plain"
+    )
 
 
 # -------------------------
@@ -212,12 +263,16 @@ def index():
 
 @app.route("/car/<car_id>")
 def car_details(car_id):
+
     car = CARS.get(car_id)
 
     if car is None:
         return "Болид не найден", 404
 
-    return render_template("car.html", car=car)
+    return render_template(
+        "car.html",
+        car=car
+    )
 
 
 # -------------------------
@@ -226,6 +281,7 @@ def car_details(car_id):
 
 @app.route("/login")
 def login():
+
     if not os.getenv("GOOGLE_CLIENT_ID"):
         return "Не настроен GOOGLE_CLIENT_ID", 500
 
@@ -242,6 +298,7 @@ def login():
 
 @app.route("/authorize")
 def google_callback():
+
     token = google.authorize_access_token()
 
     user_info = token.get("userinfo")
@@ -287,6 +344,7 @@ def google_callback():
 
 @app.route("/profile")
 def profile():
+
     if "user" not in session:
         return redirect(url_for("index"))
 
@@ -308,6 +366,7 @@ def profile():
 
 @app.route("/profile/update", methods=["POST"])
 def update_profile():
+
     if "user" not in session:
         return redirect(url_for("index"))
 
@@ -338,6 +397,7 @@ def update_profile():
 
 @app.route("/profile/upload-avatar", methods=["POST"])
 def upload_avatar():
+
     if "user" not in session:
         return redirect(url_for("index"))
 
@@ -413,6 +473,7 @@ def upload_avatar():
 
 @app.route("/uploads/<filename>")
 def uploaded_avatar(filename):
+
     return send_from_directory(
         UPLOAD_FOLDER,
         filename
@@ -425,7 +486,9 @@ def uploaded_avatar(filename):
 
 @app.route("/logout")
 def logout():
+
     session.pop("user", None)
+
     return redirect(url_for("index"))
 
 
@@ -435,7 +498,9 @@ def logout():
 
 @app.errorhandler(413)
 def file_too_large(error):
+
     flash("Файл слишком большой. Максимальный размер — 5 МБ.")
+
     return redirect(url_for("profile"))
 
 
@@ -444,6 +509,7 @@ def file_too_large(error):
 # -------------------------
 
 if __name__ == "__main__":
+
     app.run(
         host="0.0.0.0",
         port=int(os.environ.get("PORT", 5000)),
